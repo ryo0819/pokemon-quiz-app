@@ -3,6 +3,7 @@ import dpData from './pokemon_full_dp.json';
 import rsData from './pokemon_full_rs.json';
 import gsData from './pokemon_full_gs.json';
 import rbData from './pokemon_full_rb.json';
+import { shuffle } from '../utils/shuffle';
 
 const allData: Record<string, PokemonData[]> = {
   rb: rbData as PokemonData[],
@@ -45,7 +46,7 @@ export const generateQuiz = (gen: string, count: number = 5): QuizItem[] => {
     : getAllMoveNames(gen);
 
   // ランダムにポケモンを選択
-  const shuffledSource = [...sourceWithGen].sort(() => Math.random() - 0.5);
+  const shuffledSource = shuffle(sourceWithGen);
   // countが0以下の場合は全件（エンドレス用）
   const targetCount = count > 0 ? count : shuffledSource.length;
 
@@ -61,7 +62,7 @@ export const generateQuiz = (gen: string, count: number = 5): QuizItem[] => {
     // ダミーの技を作成（そのポケモンが覚えない技からランダムに3つ）
     const pokemonMoveNames = pokemon.moves.map(m => m.move_name);
     const availableDummies = allMoves.filter(name => !pokemonMoveNames.includes(name));
-    const shuffledDummies = availableDummies.sort(() => Math.random() - 0.5).slice(0, 3);
+    const shuffledDummies = shuffle(availableDummies).slice(0, 3);
 
     selectedQuiz.push({
       id: pokemon.id,
@@ -69,7 +70,7 @@ export const generateQuiz = (gen: string, count: number = 5): QuizItem[] => {
       level: randomMove.level,
       correct: randomMove.move_name,
       dummy: shuffledDummies,
-      options: [...shuffledDummies, randomMove.move_name].sort(() => Math.random() - 0.5),
+      options: shuffle([...shuffledDummies, randomMove.move_name]),
       generation: getGenLabel(pokemon.gen)
     });
   }
